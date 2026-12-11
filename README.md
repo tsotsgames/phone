@@ -2,7 +2,7 @@
 
 The +phone web version, served by GitHub Pages from `docs/`.
 
-**Status:** scaffold only. Nothing here is a working app yet. Paper money only: no currency, coin or reward on this site has a cash value.
+**Status:** scaffold only. Nothing here is a working app yet. There is no cash exchange, ever: this is for fun, learning and simulation. Every coin and currency here is a game value.
 
 ## Layout (one repo, one `main` branch)
 
