@@ -1,5 +1,105 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>phone</title>
-<h1>phone</h1>
-<p>Scaffold only. Paper money. No cash value on any coin or reward.</p>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSOTS phone: the verse of the day</title>
+<style>
+  :root { --parchment:#f4ecd8; --ink:#1d1a17; --charcoal:#23211f; --gold:#b8892b; --crimson:#8b1e1e; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background: radial-gradient(ellipse at top, #faf4e4 0%, var(--parchment) 60%, #e6dab9 100%);
+         color: var(--ink); font-family: "Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif; }
+  header { text-align:center; padding: 1.2rem 1rem 0; }
+  header img { max-width: min(92vw, 560px); height: auto; border-radius: 6px; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+  main { max-width: 640px; margin: 1.2rem auto 2rem; padding: 0 1rem; }
+  .card { background: #fffaf0; border: 2px solid var(--gold); border-radius: 10px; padding: 1.4rem 1.4rem 1.2rem;
+          box-shadow: 0 6px 22px rgba(60,40,10,.18); position: relative; }
+  .card::before { content:""; position:absolute; inset:6px; border:1px solid rgba(184,137,43,.45); border-radius:7px; pointer-events:none; }
+  .seal { width: 46px; height: 46px; border-radius: 50%; background: var(--crimson); color:#fbe9c8; display:flex;
+          align-items:center; justify-content:center; margin: 0 auto .6rem; font-size: 1.2rem; box-shadow: inset 0 0 0 3px #6d1515; }
+  .ref { text-align:center; letter-spacing: .08em; text-transform: uppercase; color: var(--crimson); font-size: .95rem; margin: 0 0 .8rem; }
+  .verse { font-family: Georgia, "Times New Roman", serif; font-size: 1.22rem; line-height: 1.6; text-align:center; margin: 0; }
+  .rule { height:1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 1rem 0; }
+  .controls { display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; margin-top: .4rem; }
+  button { font: inherit; letter-spacing:.05em; background: var(--charcoal); color: #f6e7c2; border:1px solid var(--gold);
+           border-radius: 6px; padding: .55rem 1rem; cursor:pointer; }
+  button:hover, button:focus-visible { background: #34302c; outline: 2px solid var(--gold); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--crimson); }
+  .status { text-align:center; min-height: 1.2em; font-size:.85rem; margin: .6rem 0 0; color:#5b4a2e; }
+  .apps { margin-top: 1.6rem; display:grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap:.7rem; }
+  .apps div { background: var(--charcoal); color:#f6e7c2; border-radius: 8px; padding:.8rem; text-align:center; border:1px solid #4a4037; }
+  .apps small { display:block; opacity:.75; margin-top:.3rem; font-family: Georgia, serif; }
+  footer { text-align:center; font-size:.8rem; color:#5b4a2e; margin: 2rem 1rem 3rem; line-height:1.5; font-family: Georgia, serif; }
+  footer strong { color: var(--crimson); }
+</style>
+</head>
+<body>
+<header>
+  <img src="art/tsots-header.png" alt="TSOTS: The Sword of the Spirit">
+</header>
+<main>
+  <section class="card" aria-live="polite">
+    <div class="seal" aria-hidden="true">&#x2694;</div>
+    <p class="ref" id="ref">Loading the verse…</p>
+    <p class="verse" id="verse"></p>
+    <div class="rule"></div>
+    <div class="controls">
+      <button id="daily" aria-pressed="true">Verse of the day</button>
+      <button id="random" aria-pressed="false">Another verse</button>
+    </div>
+    <p class="status" id="status"></p>
+  </section>
+
+  <div class="apps" aria-label="Apps">
+    <div>+fx<small>currency pairs, for fun</small></div>
+    <div>PSR<small>Phone Street Raider (sim)</small></div>
+    <div>TSC<small>True Swords Clash (rules pending)</small></div>
+  </div>
+</main>
+<footer>
+  <p><strong>No cash exchange, ever.</strong> This site is for fun, learning and simulation. Every coin, rate and currency here is a game value with no cash value.</p>
+  <p>Verses: the English text of the approved <em>bible-verses</em> dependency (a Chinese-to-English translation of the Chinese KJV), loaded at a pinned commit. Lines that do not parse are skipped.</p>
+</footer>
+
+<script src="verse.js"></script>
+<script>
+(function () {
+  // Pinned: the approved bible-verses dependency (lyfedesk-approved-apps, commit 1204e7e). Change the pin, not the text.
+  var SRC = "https://raw.githubusercontent.com/tearitco/lyfedesk-approved-apps/1204e7e71f8df2c23f91399d6c743c724cab5e82/bible-verses/verses.txt";
+  var V = window.TsotsVerse, verses = [], mode = "daily";
+  var ref = document.getElementById("ref"), verse = document.getElementById("verse"), status = document.getElementById("status");
+  var dailyBtn = document.getElementById("daily"), randomBtn = document.getElementById("random");
+
+  function show(i) {
+    var v = verses[i];
+    ref.textContent = v.book + " " + v.chapter + ":" + v.verse;
+    verse.textContent = "“" + v.text.replace(/^[“"]|[”"]$/g, "") + "”";
+  }
+  function pick() {
+    var i = V.pickIndex(verses.length, mode, new Date());
+    if (i >= 0) show(i);
+  }
+  function setMode(m) {
+    mode = m;
+    dailyBtn.setAttribute("aria-pressed", String(m === "daily"));
+    randomBtn.setAttribute("aria-pressed", String(m === "random"));
+    pick();
+  }
+  dailyBtn.addEventListener("click", function () { setMode("daily"); });
+  randomBtn.addEventListener("click", function () { setMode("random"); });
+
+  fetch(SRC).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.text();
+  }).then(function (t) {
+    verses = V.parseAll(t);
+    status.textContent = verses.length + " verses loaded";
+    setMode("daily");
+  }).catch(function (e) {
+    ref.textContent = "Verses unavailable";
+    verse.textContent = "The verse text could not be loaded (" + e.message + "). Try again later.";
+  });
+})();
+</script>
+</body>
+</html>
